@@ -474,13 +474,6 @@ void applyKey(WordState& state, char32_t ch, const EngineConfig& config) {
         }
     }
 
-<<<<<<< Updated upstream
-    if (config.autoRestoreEnglish && !state.lastActionWasUndo && !state.restoredRaw) {
-        if (!isValidVietnameseSyllable(state.syllable)) {
-            state.restoredRaw = true;
-            state.standaloneW = false;
-        }
-=======
     if (state.lastActionWasUndo && !state.restoredRaw) {
         // The repeat key undid a tone/diacritic and appended the literal character.
         // Sync rawKeys to the undone text and stay in raw mode so subsequent letters
@@ -491,7 +484,6 @@ void applyKey(WordState& state, char32_t ch, const EngineConfig& config) {
         state.standaloneW = false;
         state.autoHornedO = false;
         return;
->>>>>>> Stashed changes
     }
 }
 
