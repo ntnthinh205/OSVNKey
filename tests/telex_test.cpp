@@ -72,6 +72,17 @@ void testDoubleKeyUndo() {
     assert(typeWord(e, U"uww") == U"uw");
     assert(typeWord(e, U"ww") == U"w");
     assert(typeWord(e, U"www") == U"ww");
+
+    // Continuing to type after double-key undo must not duplicate the undo key
+    // or re-apply Vietnamese tones/diacritics.
+    assert(typeWord(e, U"pussh") == U"push");
+    assert(typeWord(e, U"misss") == U"miss");
+    assert(typeWord(e, U"passsword") == U"password");
+    assert(typeWord(e, U"awwesome") == U"awesome");
+    assert(typeWord(e, U"boook") == U"book");
+    assert(typeWord(e, U"seeed") == U"seed");
+    assert(typeWord(e, U"dddos") == U"ddos");
+    assert(typeWord(e, U"xooong") == U"xoong");
 }
 
 void testClassicTonePlacement() {
@@ -94,8 +105,9 @@ void testCasePreservation() {
 void testEnglishAutoRestore() {
     Engine e;
     assert(typeWord(e, U"window") == U"window");
-    assert(typeWord(e, U"buffer") == U"buffer");
-    assert(typeWord(e, U"error") == U"error");
+    assert(typeWord(e, U"bufffer") == U"buffer");
+    assert(typeWord(e, U"errror") == U"error");
+    assert(typeWord(e, U"push") == U"push");
     assert(typeWord(e, U"status") == U"status");
     assert(typeWord(e, U"text") == U"text");
     assert(typeWord(e, U"git") == U"git");

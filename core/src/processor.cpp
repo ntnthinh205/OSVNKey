@@ -655,6 +655,18 @@ void applyKey(WordState& state, char32_t ch, const EngineConfig& config) {
         }
     }
 
+    if (state.lastActionWasUndo && !state.restoredRaw) {
+        // The repeat key undid a tone/diacritic and appended the literal character.
+        // Sync rawKeys to the undone text and stay in raw mode so subsequent letters
+        // (e.g. "puss"+"h" -> "push", "misss" -> "miss", "awwesome" -> "awesome")
+        // neither duplicate the undo key nor re-apply Vietnamese marks.
+        state.rawKeys = state.syllable.render();
+        state.restoredRaw = true;
+        state.standaloneW = false;
+        state.autoHornedO = false;
+        return;
+    }
+
     if (config.autoRestoreEnglish && !state.lastActionWasUndo && !state.restoredRaw) {
         if (!isValidVietnameseSyllable(state.syllable)) {
             state.restoredRaw = true;
