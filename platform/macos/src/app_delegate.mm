@@ -56,7 +56,6 @@ bool isSlowBundleIdentifier(NSString* bundleId) {
 
 bool engineConfigEquals(const vietinput::EngineConfig& a, const vietinput::EngineConfig& b) {
     return a.inputMethod == b.inputMethod &&
-           a.autoRestoreEnglish == b.autoRestoreEnglish &&
            a.enablePostSpaceEdit == b.enablePostSpaceEdit;
 }
 

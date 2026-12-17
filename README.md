@@ -30,7 +30,7 @@ tooi  ->  tôi  ->  [Space]  ->  [Backspace]  ->  s  =>  tối   ✅
 - **Lõi C++20 gọn nhẹ (`viet_core`) + Menu Bar macOS siêu nhẹ (`V` / `E`)**: dùng `CGEventTap`, hoạt động ổn định trên trình duyệt, IDE, Terminal và Spotlight.
 - **Kiểu gõ**: **Telex** và **VNI** (gõ dấu tự do, hoàn tác bằng phím lặp như `ass → as`, `aaa → aa`, `ddd → dd`).
 - **Đặt dấu chuẩn kiểu cũ**: `hòa`, `hòe`, `thủy`, `túy`, `toán`, `huỳnh`.
-- **Tự động khôi phục từ tiếng Anh**: `window`, `buffer`, `error`, `status`, `text`, `dead`, `read`, `world`, `linux`, `macos`, `return`...
+- **Gõ dấu tự do không ép kiểm tra chính tả**: hỗ trợ cả viết tắt như `cbị`, `đc`, `kó`, `đg` mà không bị tự khôi phục.
 - **Cấu hình tối giản bằng file (`~/.config/osvnkey/config.ini`)**: không cần dashboard cồng kềnh, tự tạo file mặc định khi chạy lần đầu và tự tải lại khi bạn chỉnh sửa.
 
 ---
@@ -76,9 +76,6 @@ input_method = telex
 
 # Cho phép sửa dấu sau Space/dấu câu rồi Backspace hoặc click chuột
 post_space_edit = true
-
-# Tự động khôi phục từ tiếng Anh về nguyên bản
-auto_restore_english = true
 
 # Tự khởi chạy khi mở máy (macOS: true | false)
 launch_at_login = false

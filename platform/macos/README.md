@@ -42,7 +42,6 @@ enabled = true
 toggle_hotkey = ctrl+option+space  # vd: option+space, ctrl+option+space, cmd+shift+v, f8, none
 input_method = telex               # telex | vni
 post_space_edit = true             # true | false
-auto_restore_english = true        # true | false
 launch_at_login = false            # true | false (tự khởi chạy khi mở máy)
 ```
 

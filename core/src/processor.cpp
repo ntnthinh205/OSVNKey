@@ -27,22 +27,27 @@ std::u32string charsToPlainAscii(const std::vector<SyllableChar>& chars) {
     return out;
 }
 
-// Find vowel cluster [vStart, vEnd) in `syllable.chars`, treating leading "qu" and "gi"
-// (when followed by another vowel) as part of the onset consonant cluster.
+// Find the last contiguous vowel cluster [vStart, vEnd) in `syllable.chars`,
+// treating leading "qu" and "gi" (when followed by another vowel) as part of the onset.
 std::pair<std::size_t, std::size_t> findVowelClusterRange(const Syllable& syllable) {
     const auto& chars = syllable.chars;
-    std::size_t vStart = 0;
-    while (vStart < chars.size() && !chars[vStart].isVowel()) {
-        ++vStart;
+    std::size_t vEnd = chars.size();
+    while (vEnd > 0 && !chars[vEnd - 1].isVowel()) {
+        --vEnd;
     }
-    if (vStart >= chars.size()) {
+    if (vEnd == 0) {
         return {chars.size(), chars.size()};
+    }
+
+    std::size_t vStart = vEnd;
+    while (vStart > 0 && chars[vStart - 1].isVowel()) {
+        --vStart;
     }
 
     if (vStart == 1) {
         const char32_t onset = chars[0].baseLower;
         const char32_t firstVowel = chars[1].baseLower;
-        const bool hasFollowingVowel = (vStart + 1 < chars.size()) && chars[vStart + 1].isVowel();
+        const bool hasFollowingVowel = (vStart + 1 < vEnd);
         if (hasFollowingVowel &&
             ((onset == U'q' && firstVowel == U'u' && chars[1].mod == VowelMod::None) ||
              (onset == U'g' && firstVowel == U'i' && chars[1].mod == VowelMod::None))) {
@@ -50,88 +55,7 @@ std::pair<std::size_t, std::size_t> findVowelClusterRange(const Syllable& syllab
         }
     }
 
-    std::size_t vEnd = vStart;
-    while (vEnd < chars.size() && chars[vEnd].isVowel()) {
-        ++vEnd;
-    }
     return {vStart, vEnd};
-}
-
-bool isValidOnset(std::u32string_view onset, bool hasDStroke) {
-    if (onset.empty()) {
-        return true;
-    }
-    if (hasDStroke) {
-        return onset == U"d";
-    }
-    constexpr std::array<std::u32string_view, 27> kValidOnsets = {{
-        U"b",  U"c",  U"d",  U"g",  U"h",  U"k",  U"l",  U"m",  U"n",
-        U"p",  U"q",  U"r",  U"s",  U"t",  U"v",  U"x",  U"ch", U"gh",
-        U"gi", U"kh", U"ng", U"nh", U"ph", U"qu", U"th", U"tr", U"ngh",
-    }};
-    for (auto valid : kValidOnsets) {
-        if (onset == valid) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool isValidCoda(std::u32string_view coda) {
-    constexpr std::array<std::u32string_view, 9> kValidCodas = {{
-        U"", U"c", U"m", U"n", U"p", U"t", U"ch", U"ng", U"nh",
-    }};
-    for (auto valid : kValidCodas) {
-        if (coda == valid) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool isCheckedCoda(std::u32string_view coda) {
-    return coda == U"c" || coda == U"ch" || coda == U"p" || coda == U"t";
-}
-
-bool isOpenOnlyDiphthong(std::u32string_view vowels) {
-    constexpr std::array<std::u32string_view, 17> kOpenOnly = {{
-        U"ai", U"ao", U"au", U"ay", U"\u00e2u", U"\u00e2y",
-        U"eo", U"\u00eau", U"ia", U"iu",
-        U"oi", U"\u00f4i", U"\u01a1i",
-        U"ui", U"\u01b0a", U"\u01b0i", U"\u01b0u",
-    }};
-    for (auto item : kOpenOnly) {
-        if (vowels == item) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool isValidBaseVowelPair(std::u32string_view baseVowels) {
-    constexpr std::array<std::u32string_view, 20> kValidPairs = {{
-        U"ai", U"ao", U"au", U"ay", U"eo", U"eu", U"ia", U"ie", U"iu", U"oa",
-        U"oe", U"oi", U"oo", U"ua", U"ue", U"ui", U"uo", U"uu", U"uy", U"ye",
-    }};
-    for (auto valid : kValidPairs) {
-        if (baseVowels == valid) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool isValidBaseVowelTriple(std::u32string_view baseVowels) {
-    constexpr std::array<std::u32string_view, 13> kValidTriples = {{
-        U"ieu", U"yeu", U"oai", U"oay", U"oao", U"oeo",
-        U"uai", U"uay", U"uoi", U"uou", U"uya", U"uye", U"uyu",
-    }};
-    for (auto valid : kValidTriples) {
-        if (baseVowels == valid) {
-            return true;
-        }
-    }
-    return false;
 }
 
 void appendLiteralChar(WordState& state, char32_t ch, bool autoHornAfterU = false) {
@@ -468,111 +392,6 @@ bool isWordKey(char32_t ch, const WordState& state, const EngineConfig& config) 
     return false;
 }
 
-bool isValidVietnameseSyllable(const Syllable& syllable) {
-    const auto& chars = syllable.chars;
-    if (chars.empty()) {
-        return true;
-    }
-
-    // 1. Scan leading consonants as onset.
-    std::size_t idx = 0;
-    std::u32string onset;
-    bool onsetHasDStroke = false;
-    while (idx < chars.size() && !chars[idx].isVowel()) {
-        if (chars[idx].isDStroke) {
-            onsetHasDStroke = true;
-        }
-        onset.push_back(chars[idx].baseLower);
-        ++idx;
-    }
-
-    // Handle "qu" and "gi" digraph onsets.
-    if (idx == 1 && idx < chars.size()) {
-        const char32_t first = chars[0].baseLower;
-        const char32_t second = chars[idx].baseLower;
-        const bool hasFollowingVowel = (idx + 1 < chars.size()) && chars[idx + 1].isVowel();
-        if (first == U'q' && second == U'u' && chars[idx].mod == VowelMod::None) {
-            onset.push_back(U'u');
-            ++idx;
-        } else if (first == U'g' && second == U'i' && chars[idx].mod == VowelMod::None &&
-                   hasFollowingVowel) {
-            onset.push_back(U'i');
-            ++idx;
-        }
-    }
-
-    if (!isValidOnset(onset, onsetHasDStroke)) {
-        return false;
-    }
-
-    // If onset is "q" and anything follows that wasn't "qu", it is invalid.
-    if (onset == U"q" && idx < chars.size()) {
-        return false;
-    }
-
-    // 2. Scan contiguous vowels as vowel cluster.
-    std::u32string vowels;
-    std::u32string baseVowels;
-    while (idx < chars.size() && chars[idx].isVowel()) {
-        vowels.push_back(composeVowel(chars[idx].baseLower, chars[idx].mod, Tone::None, false));
-        baseVowels.push_back(chars[idx].baseLower);
-        ++idx;
-    }
-
-    // 3. Scan remaining characters as coda; any vowel after a consonant is invalid.
-    std::u32string coda;
-    while (idx < chars.size()) {
-        if (chars[idx].isVowel() || chars[idx].isDStroke) {
-            return false;
-        }
-        coda.push_back(chars[idx].baseLower);
-        ++idx;
-    }
-
-    if (!coda.empty() && vowels.empty()) {
-        return false;
-    }
-    if (!isValidCoda(coda)) {
-        return false;
-    }
-
-    // Checked codas (c, ch, p, t) only allow None (mid-word), Acute, or Dot tone.
-    if (isCheckedCoda(coda)) {
-        if (syllable.tone == Tone::Grave ||
-            syllable.tone == Tone::Hook ||
-            syllable.tone == Tone::Tilde) {
-            return false;
-        }
-    }
-
-    if (vowels.size() > 3) {
-        return false;
-    }
-
-    if (baseVowels.size() == 2 && !isValidBaseVowelPair(baseVowels)) {
-        return false;
-    }
-
-    if (baseVowels.size() == 3 && !isValidBaseVowelTriple(baseVowels)) {
-        return false;
-    }
-
-    if (vowels.size() == 2 && !coda.empty()) {
-        if (isOpenOnlyDiphthong(vowels)) {
-            return false;
-        }
-    }
-
-    if (vowels.size() == 3 && !coda.empty()) {
-        // Only "uye" / "uyê" can appear before a coda (e.g. tuyến, chuyển, nguyệt).
-        if (vowels != U"uye" && vowels != U"uy\u00ea") {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 void applyKey(WordState& state, char32_t ch, const EngineConfig& config) {
     state.rawKeys.push_back(ch);
     if (state.restoredRaw) {
@@ -666,13 +485,6 @@ void applyKey(WordState& state, char32_t ch, const EngineConfig& config) {
         state.autoHornedO = false;
         return;
     }
-
-    if (config.autoRestoreEnglish && !state.lastActionWasUndo && !state.restoredRaw) {
-        if (!isValidVietnameseSyllable(state.syllable)) {
-            state.restoredRaw = true;
-            state.standaloneW = false;
-        }
-    }
 }
 
 std::optional<std::u32string> extractTrailingVietnameseWord(std::u32string_view textBeforeCursor) {
@@ -694,7 +506,7 @@ std::optional<std::u32string> extractTrailingVietnameseWord(std::u32string_view 
     }
 
     const std::size_t len = textBeforeCursor.size() - start;
-    if (len == 0 || len > 10) {
+    if (len == 0 || len > 16) {
         return std::nullopt;
     }
 
@@ -702,13 +514,7 @@ std::optional<std::u32string> extractTrailingVietnameseWord(std::u32string_view 
         return std::nullopt;
     }
 
-    const std::u32string_view candidate = textBeforeCursor.substr(start, len);
-    const Syllable syl = Syllable::fromUnicode(candidate);
-    if (!isValidVietnameseSyllable(syl)) {
-        return std::nullopt;
-    }
-
-    return std::u32string(candidate);
+    return std::u32string(textBeforeCursor.substr(start, len));
 }
 
 } // namespace vietinput

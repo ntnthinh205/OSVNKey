@@ -28,14 +28,11 @@ struct WordState {
 // when a word is already in progress so standalone leading numbers stay untouched.
 bool isWordKey(char32_t ch, const WordState& state, const EngineConfig& config);
 
-// Validate whether a Syllable can be a valid Vietnamese syllable (including valid mid-word prefixes).
-bool isValidVietnameseSyllable(const Syllable& syllable);
-
 // Apply one word keystroke to `state` according to `config` (Telex or VNI).
 void applyKey(WordState& state, char32_t ch, const EngineConfig& config);
 
-// Extract the trailing Vietnamese syllable immediately before the cursor from `textBeforeCursor`.
-// Returns std::nullopt if the cursor is not immediately after a valid Vietnamese word.
+// Extract the trailing word immediately before the cursor from `textBeforeCursor`.
+// Returns std::nullopt if the cursor is not immediately after a letter sequence.
 std::optional<std::u32string> extractTrailingVietnameseWord(std::u32string_view textBeforeCursor);
 
 } // namespace vietinput

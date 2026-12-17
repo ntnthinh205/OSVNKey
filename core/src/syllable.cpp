@@ -208,13 +208,20 @@ std::optional<std::size_t> Syllable::findToneTargetIndex() const {
         return std::nullopt;
     }
 
-    // Locate the first vowel in the syllable.
-    std::size_t vStart = 0;
-    while (vStart < chars.size() && !chars[vStart].isVowel()) {
-        ++vStart;
+    // Locate the last contiguous vowel cluster [vStart, vEnd) so abbreviations or
+    // multi-cluster strings (e.g. "cbij" -> "cbị", "cabij" -> "cabị") place the tone
+    // on the most recent vowel cluster.
+    std::size_t vEnd = chars.size();
+    while (vEnd > 0 && !chars[vEnd - 1].isVowel()) {
+        --vEnd;
     }
-    if (vStart >= chars.size()) {
+    if (vEnd == 0) {
         return std::nullopt;
+    }
+
+    std::size_t vStart = vEnd;
+    while (vStart > 0 && chars[vStart - 1].isVowel()) {
+        --vStart;
     }
 
     // Handle Vietnamese digraph onsets "qu" and "gi":
@@ -224,18 +231,12 @@ std::optional<std::size_t> Syllable::findToneTargetIndex() const {
     if (vStart == 1) {
         const char32_t onset = chars[0].baseLower;
         const char32_t firstVowel = chars[1].baseLower;
-        const bool hasFollowingVowel = (vStart + 1 < chars.size()) && chars[vStart + 1].isVowel();
+        const bool hasFollowingVowel = (vStart + 1 < vEnd);
         if (hasFollowingVowel &&
             ((onset == U'q' && firstVowel == U'u' && chars[1].mod == VowelMod::None) ||
              (onset == U'g' && firstVowel == U'i' && chars[1].mod == VowelMod::None))) {
             ++vStart;
         }
-    }
-
-    // Find contiguous vowel cluster [vStart, vEnd).
-    std::size_t vEnd = vStart;
-    while (vEnd < chars.size() && chars[vEnd].isVowel()) {
-        ++vEnd;
     }
 
     const std::size_t vowelCount = vEnd - vStart;

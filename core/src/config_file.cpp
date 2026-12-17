@@ -245,13 +245,6 @@ ConfigLoadResult parseConfigString(std::string_view content, AppSettings default
                             result.warnings.push_back("Line " + std::to_string(lineNo) +
                                                       ": invalid boolean for post_space_edit '" + val + "'");
                         }
-                    } else if (key == "auto_restore_english") {
-                        if (auto b = parseBool(val)) {
-                            result.settings.engine.autoRestoreEnglish = *b;
-                        } else {
-                            result.warnings.push_back("Line " + std::to_string(lineNo) +
-                                                      ": invalid boolean for auto_restore_english '" + val + "'");
-                        }
                     } else if (key == "enabled") {
                         if (auto b = parseBool(val)) {
                             result.settings.enabled = *b;
@@ -306,8 +299,6 @@ std::string serializeConfig(const AppSettings& settings) {
         << (settings.engine.inputMethod == InputMethod::Vni ? "vni" : "telex") << "\n\n"
         << "# Allow fixing tones/rhymes after pressing Space/punctuation then Backspace (or clicking)\n"
         << "post_space_edit = " << (settings.engine.enablePostSpaceEdit ? "true" : "false") << "\n\n"
-        << "# Automatically restore English words to raw keys\n"
-        << "auto_restore_english = " << (settings.engine.autoRestoreEnglish ? "true" : "false") << "\n\n"
         << "# Start OSVNKey automatically at login (macOS; true / false)\n"
         << "launch_at_login = " << (settings.launchAtLogin ? "true" : "false") << "\n";
     return oss.str();

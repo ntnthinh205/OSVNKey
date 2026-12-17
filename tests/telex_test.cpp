@@ -102,20 +102,17 @@ void testCasePreservation() {
     assert(typeWord(e, U"DDUONGWF") == U"ĐƯỜNG");
 }
 
-void testEnglishAutoRestore() {
+void testFreeToneWithoutLanguageDetection() {
     Engine e;
-    assert(typeWord(e, U"window") == U"window");
-    assert(typeWord(e, U"bufffer") == U"buffer");
-    assert(typeWord(e, U"errror") == U"error");
-    assert(typeWord(e, U"push") == U"push");
-    assert(typeWord(e, U"status") == U"status");
-    assert(typeWord(e, U"text") == U"text");
-    assert(typeWord(e, U"git") == U"git");
-    assert(typeWord(e, U"world") == U"world");
-    assert(typeWord(e, U"linux") == U"linux");
-    assert(typeWord(e, U"macos") == U"macos");
-    assert(typeWord(e, U"class") == U"class");
-    assert(typeWord(e, U"return") == U"return");
+    // Apply tones/diacritics freely without English/Vietnamese dictionary checks
+    assert(typeWord(e, U"cbij") == U"cbị");
+    assert(typeWord(e, U"ddc") == U"đc");
+    assert(typeWord(e, U"kos") == U"kó");
+    assert(typeWord(e, U"ngtas") == U"ngtá");
+    assert(typeWord(e, U"ktraf") == U"ktrà");
+    assert(typeWord(e, U"cabij") == U"cabị");
+    assert(typeWord(e, U"cbuw") == U"cbư");
+    assert(typeWord(e, U"ddg") == U"đg");
 }
 
 void testVniMode() {
@@ -153,15 +150,6 @@ void testDroppedCharacterRegressions() {
     assert(typeWord(e, U"cuwowif") == U"cười");
     assert(typeWord(e, U"nguoww") == U"nguow");
 
-    // English vowel clusters (ea, ou, ei...) should auto-restore before swallowing trailing letters
-    assert(typeWord(e, U"dead") == U"dead");
-    assert(typeWord(e, U"read") == U"read");
-    assert(typeWord(e, U"head") == U"head");
-    assert(typeWord(e, U"about") == U"about");
-    assert(typeWord(e, U"would") == U"would");
-    assert(typeWord(e, U"your") == U"your");
-    assert(typeWord(e, U"their") == U"their");
-
     // Valid Vietnamese words with 2- and 3-vowel clusters must remain intact
     assert(typeWord(e, U"khuya") == U"khuya");
     assert(typeWord(e, U"khuyur") == U"khuỷu");
@@ -185,7 +173,7 @@ int main() {
     testDoubleKeyUndo();
     testClassicTonePlacement();
     testCasePreservation();
-    testEnglishAutoRestore();
+    testFreeToneWithoutLanguageDetection();
     testVniMode();
     testDroppedCharacterRegressions();
     return 0;
