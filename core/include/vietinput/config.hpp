@@ -11,7 +11,6 @@ enum class InputMethod {
 
 struct EngineConfig {
     InputMethod inputMethod = InputMethod::Telex;
-    bool autoRestoreEnglish = true;
     bool enablePostSpaceEdit = true;
 };
 

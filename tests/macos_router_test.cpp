@@ -322,8 +322,8 @@ void testClickAndEditExistingWordViaSurroundingText() {
     // Direct helper edge-case checks
     assert(!extractTrailingVietnameseWord(U"").has_value());
     assert(!extractTrailingVietnameseWord(U"hello ").has_value());
-    assert(!extractTrailingVietnameseWord(U"window").has_value());
     assert(!extractTrailingVietnameseWord(U"123tôi").has_value());
+    assert(extractTrailingVietnameseWord(U"cbi") == U"cbi");
     assert(extractTrailingVietnameseWord(U"tôi") == U"tôi");
     assert(extractTrailingVietnameseWord(U"xin chào người") == U"người");
     assert(extractTrailingVietnameseWord(U"đường") == U"đường");
@@ -383,18 +383,18 @@ void testClickAndEditExistingWordViaSurroundingText() {
         assert(sim.screen == U"toán");
     }
 
-    // 4. Click after English word "hello" -> press 's' -> Passthrough ("hellos")
+    // 4. Click after shorthand "cbi" -> press 'j' -> "cbị"
     {
         MacScreenSimulator sim;
-        sim.screen = U"hello";
+        sim.screen = U"cbi";
         sim.router.setSurroundingTextProvider([&]() -> std::optional<std::u32string> {
             return sim.screen;
         });
         sim.router.onMouseClick();
 
-        auto dS = sim.pressChar(U's');
-        assert(dS.kind == DecisionKind::Passthrough);
-        assert(sim.screen == U"hellos");
+        auto dJ = sim.pressChar(U'j');
+        assert(dJ.kind == DecisionKind::Inject);
+        assert(sim.screen == U"cbị");
     }
 
     // 5. enablePostSpaceEdit = false disables surrounding-text restore

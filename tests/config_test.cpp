@@ -19,7 +19,6 @@ void testParseCommentsWhitespaceAndKeys() {
   enabled = off # inline comment
   INPUT_METHOD = VNI ; case-insensitive
   post_space_edit = 0
-  auto_restore_english = yes
   launch_at_login = true
 )";
     auto res = vietinput::parseConfigString(ini);
@@ -27,7 +26,6 @@ void testParseCommentsWhitespaceAndKeys() {
     assert(!res.settings.enabled);
     assert(res.settings.engine.inputMethod == InputMethod::Vni);
     assert(!res.settings.engine.enablePostSpaceEdit);
-    assert(res.settings.engine.autoRestoreEnglish);
     assert(res.settings.launchAtLogin);
 }
 
@@ -37,17 +35,15 @@ bad_line_without_equals
 unknown_key = 123
 input_method = qwerty
 post_space_edit = maybe
-auto_restore_english = nope
 enabled = invalid
 launch_at_login = sometimes
 )";
     auto res = vietinput::parseConfigString(ini);
-    assert(res.warnings.size() == 7);
+    assert(res.warnings.size() == 6);
     // Defaults stay intact when values are invalid.
     assert(res.settings.enabled);
     assert(res.settings.engine.inputMethod == InputMethod::Telex);
     assert(res.settings.engine.enablePostSpaceEdit);
-    assert(res.settings.engine.autoRestoreEnglish);
     assert(!res.settings.launchAtLogin);
 }
 
@@ -56,7 +52,6 @@ void testSerializeAndRoundTrip() {
     original.enabled = false;
     original.engine.inputMethod = InputMethod::Vni;
     original.engine.enablePostSpaceEdit = false;
-    original.engine.autoRestoreEnglish = true;
     original.launchAtLogin = true;
 
     const std::string text = vietinput::serializeConfig(original);
@@ -65,7 +60,6 @@ void testSerializeAndRoundTrip() {
     assert(parsed.settings.enabled == original.enabled);
     assert(parsed.settings.engine.inputMethod == original.engine.inputMethod);
     assert(parsed.settings.engine.enablePostSpaceEdit == original.engine.enablePostSpaceEdit);
-    assert(parsed.settings.engine.autoRestoreEnglish == original.engine.autoRestoreEnglish);
     assert(parsed.settings.launchAtLogin == original.launchAtLogin);
 }
 
@@ -94,8 +88,7 @@ void testLoadCreateAndSaveTempFile() {
     AppSettings custom;
     custom.enabled = true;
     custom.engine.inputMethod = InputMethod::Vni;
-    custom.engine.enablePostSpaceEdit = true;
-    custom.engine.autoRestoreEnglish = false;
+    custom.engine.enablePostSpaceEdit = false;
     custom.launchAtLogin = true;
     assert(vietinput::saveConfigFile(cfgPath, custom));
 
@@ -103,7 +96,7 @@ void testLoadCreateAndSaveTempFile() {
     assert(reloaded.fileFound);
     assert(reloaded.warnings.empty());
     assert(reloaded.settings.engine.inputMethod == InputMethod::Vni);
-    assert(!reloaded.settings.engine.autoRestoreEnglish);
+    assert(!reloaded.settings.engine.enablePostSpaceEdit);
     assert(reloaded.settings.launchAtLogin);
 
     std::filesystem::remove_all(dir, ec);
