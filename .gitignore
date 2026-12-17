@@ -1,0 +1,22 @@
+# Build outputs
+build/
+build-*/
+.cache/
+compile_commands.json
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Release & packaging artifacts
+*.dmg
+*.deb
+*.tar.gz
+*.zip
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.*

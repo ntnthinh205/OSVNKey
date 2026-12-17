@@ -1,0 +1,48 @@
+name: Báo lỗi gõ tiếng Việt
+description: Báo lỗi mất chữ, sai dấu, hoặc tương thích ứng dụng trên macOS
+title: "[Bug]: "
+labels: [ "bug" ]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Hệ điều hành
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+    validations:
+      required: true
+
+  - type: input
+    id: app
+    attributes:
+      label: Ứng dụng đang gõ
+      description: Ví dụ Chrome, Safari, VS Code, Kitty, Alacritty, Spotlight, Telegram...
+      placeholder: Chrome / VS Code / Terminal
+    validations:
+      required: true
+
+  - type: input
+    id: keys
+    attributes:
+      label: Chuỗi phím đã gõ
+      description: Ghi rõ từng phím bạn đã bấm (kể cả Space, Backspace, click chuột).
+      placeholder: "tooi <Space> <Backspace> s"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Kết quả mong muốn vs Thực tế
+      placeholder: |
+        Mong muốn: tối
+        Thực tế: tôis
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Nội dung ~/.config/osvnkey/config.ini (nếu có)
+      render: ini
