@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check shell scripts
+        run: bash -n platform/macos/scripts/setup_cert.sh platform/macos/scripts/install.sh
+
+      - name: Configure Universal (arm64 + x86_64)
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Verify Universal binary
+        run: |
+          test -f build/platform/macos/OSVNKey.app/Contents/MacOS/OSVNKey
+          lipo -info build/platform/macos/OSVNKey.app/Contents/MacOS/OSVNKey
+
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Verify CLI
+        run: |
+          test "$(./build/viet_cli --eval 'tooi <SPACE> <BS> s')" = "tối"
